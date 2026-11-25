@@ -1,0 +1,25 @@
+# Commercial: RB-02/rb02NavCore is available only under a commercial agreement.
+# It must never reach this public repository. See CLAUDE.md.
+/RB-02/rb02NavCore/
+# Stray copies, exports and renames anywhere else in the tree.
+*[Rr][Bb]02*[Nn]av[Cc]ore*
+
+# KiCad per-user settings, backups and caches.
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*
+*.lck
+
+# Python.
+__pycache__/
+*.pyc
+.venv/
+
+# OS and editor clutter.
+.DS_Store
+Thumbs.db
+*~
+
+# Personal Claude Code settings.
+.claude/
