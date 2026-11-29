@@ -40,6 +40,7 @@ That folder is available only under a commercial agreement. It must never be pus
 .gitignore              commercial block, KiCad, Python, OS clutter, personal Claude settings
 .claude/settings.json   denies force-add, git clean and git stash in Claude sessions
 RB-01/rb01hat/          RB01HAT: Raspberry Pi 5 sensor HAT (README.md, CLAUDE.md)
+RB-01/rb01emshat_protoboard/  RB01HAT Rev 0 on the red Proto HAT: placement, wiring, 3D model (README.md, CLAUDE.md)
 RB-02/rb02NavCore/      commercial and git-ignored; its CLAUDE.md exists only where the board is licensed
 ```
 

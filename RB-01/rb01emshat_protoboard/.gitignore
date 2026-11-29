@@ -1,0 +1,4 @@
+# Seller product photos (not ours to publish).
+example/
+# Raw Blender renders before JPG conversion.
+renders/*.png
