@@ -34,11 +34,37 @@ That folder is available only under a commercial agreement. It must never be pus
   `git stash -a` would sweep it into a stash. `.claude/settings.json` denies both commands.
 - A fresh clone or a `git worktree` doesn't contain it.
 
+## Shared rules
+
+The rules of all RB-Avionics projects are in `rb-platform` (`AGENTS.md`, `docs/development-process.md`,
+`docs/public-content.md`; sibling checkout `../rb-platform`, or `github.com/xiaprojects/rb-platform`). Read them before a
+change. For anything about this repository this file wins, and rules 1 and 2 above always hold. In short:
+
+- **Requirement first.** An issue with testable acceptance criteria and the six impacts, then the owner's yes, then the
+  work. Text-only changes say "no requirement: text only".
+- **Safety impact** (a pin, supply, scaling, address, sensor or protection changes what a pilot can read): the owner agrees
+  in the issue before the work and approves the pull request by hand. An agent never approves or merges.
+- **State words:** planned, built, bench, flown. Use only the one you can prove. For a board, "built" says that the
+  design data and its checks exist, so add whether a board was assembled.
+- Commits and pull requests say `Refs #n` while a bench check is still to come. No closing word before an issue number.
+- No home paths, names, registrations or flight logs in tracked files.
+- A worktree has no `.claude/`, so the deny rules don't work there: rule 2 depends on you.
+
+Certification work follows [docs/certification/roadmap.md](docs/certification/roadmap.md). Assurance levels come from the
+product's hazard assessment (roastbeef `docs/certification/fha.md`). Never invent one for a board.
+
 ## Layout
 
 ```
 .gitignore              commercial block, KiCad, Python, OS clutter, personal Claude settings
-.claude/settings.json   denies force-add, git clean and git stash in Claude sessions
+.claude/                git-ignored, local to each checkout (absent from fresh clones and worktrees)
+  settings.json         denies force-add, git clean and git stash in Claude sessions
+  skills/               rb01hat-change, protoboard-layout, kicad-concept, rb-pcb-commit (procedures and gate baselines)
+DEVELOPMENT.md          how to set up, bench-test and fly a board; public, linked from the rb-platform tutorial
+SECURITY.md             how to report a problem
+docs/certification/     roadmap for the boards: steps, first work packages, open decisions
+docs/standards/         what DO-160, DO-178, Annex 10 and TSOs mean for our boards, in our own words
+docs/input/             git-ignored: copyrighted standards. Never commit, never copy text, tables or figures from them
 RB-01/rb01hat/          RB01HAT: Raspberry Pi 5 sensor HAT (README.md, CLAUDE.md)
 RB-01/rb01emshat_protoboard/  RB01HAT Rev 0 on the red Proto HAT: placement, wiring, 3D model (README.md, CLAUDE.md)
 RB-02/rb02NavCore/      commercial and git-ignored; its CLAUDE.md exists only where the board is licensed

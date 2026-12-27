@@ -1,6 +1,6 @@
 # 07 - Alignment with the RB-EMS system (rb-ems-go)
 
-The HAT's pin mapping follows the RB-04 EMS software in `rb-ems-go` (`/home/stefano/rb-ems-go`). Its JSON configs
+The HAT's pin mapping follows the RB-04 EMS software in [rb-ems-go](https://github.com/xiaprojects/rb-ems-go). Its JSON configs
 are the authority. The repository's pinout image `RB-01-PIN.jpg` ("RPI Board GPIO Scheme version 3.0, May 2026")
 fills in what the JSON doesn't cover. Run `make rbems` after any pin change.
 
@@ -72,6 +72,11 @@ rb-ems-go) and the **4 EGT** probes (MAX31855 today, MAX31856 on the HAT).
    That is the MAX31856 maximum. For the hand-wired HAT plus the EGT ribbon, use **1000000000000 (1 MHz)**.
 3. **Boot config** on the RB unit: [software/boot-config.txt](../software/boot-config.txt) (`i2c0-pi5`, `spi0-0cs`,
    `spi1-1cs`).
+4. **Open thermocouples on the MAX31856** (found by reading `main/egt.go` at `7fe9d3b`, 2026-12-27; not tried on
+   hardware). `readMAX31856` writes CR0 = 0x80, which leaves the open-circuit test off, and never reads the fault status
+   register. A broken probe can then give a number instead of a failure alert. The HAT wires no FAULT line, so only
+   software can see it. The MAX31855 path does check its fault bit, so change 1 alone would **take away** a check that
+   the EGT channels have today. Make this change before or together with change 1.
 
 ## ADS1115 supply: 5 V behind a level translator
 

@@ -144,8 +144,9 @@ and J11/J12 pin mismatches.
 - `make rbems` reports 1 error: rb-ems-go `ems-adc.json` reads `oilpressure` at I2C0 0x49, and the HAT has no ADS1115
   there. `netlist.csv` also still has oil pressure on A3, while rb-ems-go `55f0627` reads A2-A3 as a differential pair.
   Decide whether the HAT follows.
-- rb-ems-go changes for the HAT: EGT `kind` MAX31856K and `spiMode` 1, `busSpeed` 1000000000000. The boot overlays
-  go on the RB unit.
+- rb-ems-go changes for the HAT: EGT `kind` MAX31856K and `spiMode` 1, `busSpeed` 1000000000000, and open-circuit
+  detection for the MAX31856 (doc 07, change 4: safety, goes in before or with the EGT change). The boot overlays go on
+  the RB unit.
 - Check the existing RB-01 wiring: a 5 V ADS1115 module wired straight to GPIO0/1 puts 5 V on Pi GPIOs.
 - User decisions: ADS1115 at 5 V plus translator vs 3.3 V plus dividers; connectors for off-HAT RB signals (RA-7);
   HAT+ ID-pin deviation (RA-6); the ICM-20948 address the RB-01 driver expects.

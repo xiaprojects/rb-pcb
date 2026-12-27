@@ -23,3 +23,6 @@ Thumbs.db
 
 # Personal Claude Code settings.
 .claude/
+
+# Copyrighted standards and papers: digested in docs/standards/, never published.
+/docs/input/

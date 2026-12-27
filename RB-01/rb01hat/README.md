@@ -12,12 +12,16 @@ A HAT for the Raspberry Pi 5 in the RB-04 EMS. Its pin mapping follows
 
 Rev 0 is a DIY build on a proto HAT with breakout modules. Rev A will be a custom PCB in the HAT form factor.
 
+**Status: design data only.** No board has been assembled or tested on hardware. This is a reference design: **the builder
+takes full responsibility for implementation and for review.** A clean `make check` shows that the data is consistent, not
+that the circuit works. What is missing on the way to certification: [roadmap](../../docs/certification/roadmap.md).
+
 ## Quick start
 
 ```bash
 make check      # validate hardware/*.csv
 make docs       # regenerate docs/generated/ (GPIO map, wiring list)
-make rbems      # cross-check against the rb-ems-go JSON configs
+make rbems RB_EMS_GO=../../../rb-ems-go   # cross-check against the rb-ems-go JSON configs
 make pins       # resolved pin map
 ```
 

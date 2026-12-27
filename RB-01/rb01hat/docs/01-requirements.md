@@ -9,7 +9,7 @@
 | R3 | Wiring with standard wire or the pre-formed U-jumper kit ([AliExpress 1005004505328512](https://it.aliexpress.com/item/1005004505328512.html)). |
 | R4 | The HAT mounts on top of the Pi; a plastic extension over the Ethernet/USB side is allowed if needed. |
 | R5 | Allocate by priority: 1 ICM20948, 2 BME680, 3 4xMAX31856, 4 MS4525DO, 5 ADS1115, 6 4xMAX31856. |
-| R6 | The Raspberry Pi 5 pin mapping follows the rb-ems-go JSON configuration (`/home/stefano/rb-ems-go`). See [07-rb-ems-alignment.md](07-rb-ems-alignment.md). |
+| R6 | The Raspberry Pi 5 pin mapping follows the [rb-ems-go](https://github.com/xiaprojects/rb-ems-go) JSON configuration. See [07-rb-ems-alignment.md](07-rb-ems-alignment.md). |
 
 ### What the two purchased items are
 

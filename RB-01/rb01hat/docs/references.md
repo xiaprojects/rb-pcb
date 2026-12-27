@@ -14,7 +14,7 @@
 
 ## RB-EMS system (pin-mapping authority)
 
-- rb-ems-go (local): `/home/stefano/rb-ems-go`. Configs: `ems-chtegt.json`, `adc/ems-adc.json`, `rpm/ems-rpm.json`,
+- [rb-ems-go](https://github.com/xiaprojects/rb-ems-go). Configs: `ems-chtegt.json`, `adc/ems-adc.json`, `rpm/ems-rpm.json`,
   `gpio/ems-gpio.json`. Pinout image: `RB-01-PIN.jpg` (GPIO scheme v3.0, May 2026). Alignment: [07-rb-ems-alignment.md](07-rb-ems-alignment.md).
 
 ## Sensors
