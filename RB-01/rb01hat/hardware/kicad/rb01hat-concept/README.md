@@ -12,6 +12,8 @@ Everything here is generated. Change `generate.py`, not the KiCad files.
 - Parts sit in zones Z1-Z6 of [docs/03-mechanical.md](../../../docs/03-mechanical.md).
 - Nets and refdes come from [hardware/netlist.csv](../../netlist.csv). The script stops if any on-board row
   doesn't land on a pad of that net. U9-U12 and J12 are not here: they belong to the extension.
+- `BIAS` of each MAX31856 is on the T- net. The script also stops if a MAX31856 pin has no net, unless it is in
+  `MAX31856_OPEN` with its reason. The other chips have no such check.
 - Fully routed, and the KiCad DRC passes with 0 errors, 0 warnings and 0 unconnected items.
 - Chip pinouts were read from the vendor datasheets (listed at `PIN_MAP` in `generate.py`).
 

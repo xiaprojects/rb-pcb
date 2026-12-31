@@ -44,7 +44,7 @@
 | Fact | Source |
 |---|---|
 | ICM-20948 VDDIO 1.71-1.95 V, WHO_AM_I 0xEA | TDK datasheet |
-| MAX31856: 3.0-3.6 V; 1.2/2 mA; SPI CPHA=1 (mode 1 or 3), 5 MHz max; SDO high-Z while CS is high; register defaults CR0 00, CR1 03, MASK FF; 50 Hz conversion 169-185 ms; 100 nF across T+/T- | Maxim/ADI datasheet |
+| MAX31856: 3.0-3.6 V; 1.2/2 mA; SPI CPHA=1 (mode 1 or 3), 5 MHz max; SDO high-Z while CS is high; register defaults CR0 00, CR1 03, MASK FF; 50 Hz conversion 169-185 ms; 100 nF across T+/T-; BIAS (pin 2, 0.735 V nominal) connects to T- (pin 3) (BIAS checked 2026-12-31) | Maxim/ADI datasheet |
 | MS4525DO ordering code (DS = dual side port, 3 = 3.3 V, A = 10-90 %, I = 0x28, J = 0x36, K = 0x46, 0-9 = 0x48-0x51); 100 nF within 2 cm | TE datasheet |
 | HAT+: CAT24C32, 3.9 kOhm ID pull-ups, 1 kOhm WP pull-up, 15-16 mm spacers with the Active Cooler, STANDBY rules, GPIO power-on pulls unspecified | HAT+ spec |
 | `i2c0-pi5` puts I2C0 on GPIO0/1 (Pi 5 only); don't combine with `i2c_vc`. `spi0-0cs` claims no CS pins and keeps spidev0.0. `spi1-1cs` claims CS0 = GPIO18 and creates /dev/spidev1.0. `uart2-pi5` uses GPIO4/5 | Raspberry Pi overlays README and `spi0-0cs-overlay.dts` (rpi-6.12.y), checked 2026-10-05 |

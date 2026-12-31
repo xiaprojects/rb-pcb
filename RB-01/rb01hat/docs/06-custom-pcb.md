@@ -64,6 +64,8 @@ starting point for the schematic. Only change it to reflect decisions made here,
 ### Thermocouples (P3 + P6): 8x MAX31856
 
 - TSSOP-14. 0.1 uF on AVDD and on DVDD.
+- **Connect BIAS (pin 2) to T- (pin 3) at the chip, on every channel**, CHT and EGT. BIAS (0.735 V nominal) holds the
+  thermocouple within the input common-mode range. An insulated probe has no other path that does.
 - **100 nF differential capacitor across T+/T-** at every channel (the datasheet "strongly recommends" it). Add
   optional 10 nF from T+ and T- to GND for RF-noisy environments.
 - Isothermal layout: each MAX31856 sits right next to its connector on a shared copper island, away from heat sources.

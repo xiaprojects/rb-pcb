@@ -194,8 +194,12 @@ EXTRA = {
 }
 for i in range(4):
     EXTRA[f"CHT{i + 1}_TP"] = [(f"J{3 + i}", "2"), (f"U{3 + i}", "4"), (f"C{6 + 3 * i}", "1")]
-    EXTRA[f"CHT{i + 1}_TN"] = [(f"J{3 + i}", "1"), (f"U{3 + i}", "3"), (f"C{6 + 3 * i}", "2")]
+    EXTRA[f"CHT{i + 1}_TN"] = [(f"J{3 + i}", "1"), (f"U{3 + i}", "3"), (f"U{3 + i}", "2"),   # BIAS to T-
+                                (f"C{6 + 3 * i}", "2")]
     EXTRA[f"ADC_A{i}_F"] = [(f"R{20 + i}", "2"), (f"C{26 + i}", "1"), ("U8", str(4 + i))]
+
+# MAX31856 pins left open on purpose. Any other pin without a net stops the script: the DRC doesn't report one.
+MAX31856_OPEN = {"6": "DNC in the datasheet", "7": "DRDY: software polls", "13": "FAULT: no free GPIO"}
 
 # BME680 sits on a peninsula with no pour, so its supplies reach the planes through these vias.
 NECK_VIAS = {"GND": (13.2, 30.6), "3V3": (13.2, 33.4)}
@@ -253,6 +257,12 @@ def resolve_nets():
             if key in owner and owner[key] != net:
                 raise SystemExit(f"pad {key} is on both {owner[key]} and {net}")
             owner[key] = net
+    for u in (ref for ref, part in PARTS.items() if part[1] == "MAX31856"):
+        missing = [str(n) for n in range(1, 15) if (u, str(n)) not in owner and str(n) not in MAX31856_OPEN]
+        if missing:
+            raise SystemExit(f"{u}: MAX31856 pin(s) {', '.join(missing)} have no net")
+        if owner[(u, "2")] != owner[(u, "3")]:
+            raise SystemExit(f"{u}: BIAS (pin 2) must be on the net of T- (pin 3)")
     return nets, rows
 
 
