@@ -45,7 +45,7 @@ flowchart LR
 | Bus | Pins | Devices | Clock | Notes |
 |---|---|---|---|---|
 | I2C1 | GPIO2 SDA (pin 3), GPIO3 SCL (pin 5) | ICM-20948 0x69 (AK09916 at 0x0C in bypass mode), MS4525DO 0x28 | 100 kHz for bring-up, then 400 kHz | Pi has ~1.8 kOhm on-board pull-ups. RB scheme: IMU/BARO/MAG bus. If an external BARO is fitted, 0x76/0x77 must stay free here. |
-| I2C0 | GPIO0 (27), GPIO1 (28) | BME680 0x77; ADS1115 0x48 behind U14; optional EEPROM 0x50 | 100 kHz (`i2c0-pi5` default) | **No Pi pull-ups**: R11/R12 3.9 kOhm on the HAT. HAT+ deviation (ID pins carry sensors). The RB image's second ADS1115 would be 0x49. |
+| I2C0 | GPIO0 (27), GPIO1 (28) | BME680 0x77; ADS1115 0x48 behind U14, on Rev A a second one at 0x49; optional EEPROM 0x50 | 100 kHz (`i2c0-pi5` default) | **No Pi pull-ups**: R11/R12 3.9 kOhm on the HAT. HAT+ deviation (ID pins carry sensors). |
 | SPI1 | GPIO20 MOSI (38), GPIO19 MISO (35), GPIO21 SCLK (40) | CHT1-CHT4 MAX31856 | rb-ems-go `busSpeed` (1 MHz recommended) | Mode 1. CS on GPIO13/26/6/27. Kernel CE0 = GPIO18 (`spi1-1cs`) stays unconnected. GPIO17 is the RB system's 5th MAX31856 (off-HAT). |
 | SPI0 | GPIO10 MOSI (19), GPIO9 MISO (21), GPIO11 SCLK (23) | EGT1-EGT4 MAX31856 (extension) | same | Mode 1. CS on GPIO23/8/24/7. `spi0-0cs` keeps the kernel off GPIO7/8. |
 
@@ -86,9 +86,9 @@ GPIO0/1. Details and the 3.3 V alternative are in [07-rb-ems-alignment.md](07-rb
 | Rail | From | Loads |
 |---|---|---|
 | 3V3 | Pi pins 1 + 17, with C1 22 uF + C2 100 nF at the entry | U1, U2, U3-U6, U7 (+ C3), U9-U12, U14 low side, R1-R8, R11/R12 |
-| 5V | Pi pin 4 | U8 ADS1115, U14 high side |
+| 5V | Pi pin 4 | U8 ADS1115, U14 high side, on Rev A also U17 ADS1115 |
 
-In STANDBY the Pi switches 3V3 off and keeps 5V on. Only U8 and U14's high side stay powered, and U14 isolates them
+In STANDBY the Pi switches 3V3 off and keeps 5V on. Only U8, U17 and U14's high side stay powered, and U14 isolates them
 from the GPIOs.
 
 | Load | Typical | Max | Source |
@@ -97,7 +97,7 @@ from the GPIOs.
 | BME680 | <1 mA | ~12 mA during the gas-heater phase | Bosch datasheet (heater phase) |
 | MAX31856 x8 | 8 x 1.2 mA | 8 x 2 mA | ADI/Maxim datasheet |
 | MS4525DO | ~3 mA | ~3 mA | estimate: the TE datasheet gives no supply current |
-| ADS1115 (5 V rail) | 0.15 mA | 0.3 mA | TI datasheet |
+| ADS1115 (5 V rail), each | 0.15 mA | 0.3 mA | TI datasheet |
 | **Total 3V3** | **~17 mA** | **~36 mA** | |
 | Module power LEDs (if left fitted) | 1-5 mA each | up to ~60 mA | Remove them. They also heat the sensors. |
 
@@ -118,6 +118,6 @@ The Pi 5's spare 3V3 capacity on the header is not officially published (older b
 | Bus | Taken | Keep free |
 |---|---|---|
 | I2C1 | 0x0C (AK09916 bypass), 0x28, 0x69 | 0x68 (IMU alternate), 0x76/0x77 (an RB BARO), 0x36/0x46 (MS4525DO alternates) |
-| I2C0 | 0x48, 0x77, 0x50 (EEPROM, DNP) | 0x49 (RB second ADS1115), 0x4A/0x4B, 0x76 (BME680 alternate) |
+| I2C0 | 0x48, 0x49 (U17, Rev A; DNP on Rev 0), 0x77, 0x50 (EEPROM, DNP) | 0x4A/0x4B, 0x76 (BME680 alternate) |
 
 `make check` rejects duplicate addresses among the parts in `parts.csv`.

@@ -6,13 +6,16 @@ Sources of truth (hardware/):
   gpio-reserved.csv  GPIOs that are reserved or kept spare
   parts.csv          every reference designator
   netlist.csv        every connection, one row per node, daisy-chain order
+  adc-inputs.csv     what each ADC input carries, for each build
   bom-diy.csv        purchasing list for the DIY build
 
 Usage:
   python3 tools/netlist.py check         # validate; exit 1 on errors
   python3 tools/netlist.py gen           # validate, then rewrite docs/generated/*.md
-  python3 tools/netlist.py rbems [DIR]   # cross-check against the rb-ems-go JSON configs
-                                         # (DIR default: $RB_EMS_GO or ../../rb-ems-go)
+  python3 tools/netlist.py rbems [DIR [BUILD [ADC_JSON]]]
+                                         # cross-check against the rb-ems-go JSON configs
+                                         # (DIR default: $RB_EMS_GO or ../../rb-ems-go;
+                                         # BUILD: reva, the default, or rev0; ADC_JSON replaces ems-adc.json)
 
 Standard library only: this module is also imported by software/bringup on the Pi.
 """
@@ -33,6 +36,7 @@ GEN = ROOT / "docs" / "generated"
 HOST = "J1"                      # refdes of the Pi header on the HAT
 POWER_NETS = {"3V3", "5V", "GND"}
 NC_NET = "NC"
+BUILDS = ("reva", "rev0")      # custom PCB with every part, DIY build without the DNP ones
 SUPPLY_PINS = ("VIN", "VDD", "VCC")
 RIBBON = ("J11", "J12")          # HAT <-> extension harness, pin n <-> pin n
 
@@ -85,6 +89,7 @@ class Project:
     parts: dict[str, Part]
     nodes: list[Node]
     bom_refs: set[str]
+    adc: dict[tuple[str, str, str], set[str]] = field(default_factory=dict)    # (build, ref, input) -> signals
     nets: dict[str, list[Node]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -167,7 +172,18 @@ def load(hw: Path = HW) -> Project:
     bom_refs: set[str] = set()
     for _, r in _rows(hw / "bom-diy.csv"):
         bom_refs.update(expand_refs(r["refs"]))
-    return Project(header, reserved, parts, nodes, bom_refs)
+    adc = {(r["build"], r["ref"], r["input"]): set(filter(None, r["signals"].split(";")))
+           for _, r in _rows(hw / "adc-inputs.csv")}
+    return Project(header, reserved, parts, nodes, bom_refs, adc)
+
+
+def adc_inputs(p: Project, build: str) -> dict[tuple[str, str], set[str]]:
+    """(ref, input) -> signals of one build. A build's own row and an 'all' row for one input add up."""
+    out: dict[tuple[str, str], set[str]] = {}
+    for (b, ref, pin), signals in p.adc.items():
+        if b in ("all", build):
+            out.setdefault((ref, pin), set()).update(signals)
+    return out
 
 
 # ----------------------------------------------------------------------------- checks
@@ -228,6 +244,18 @@ def check(p: Project) -> tuple[list[str], list[str]]:
                 err.append(f"{ref}: supply pin on {sorted(nets)} but parts.csv says {part.supply}")
     for ref in sorted(p.bom_refs - set(p.parts)):
         err.append(f"bom-diy.csv: unknown ref {ref}")
+
+    wired = {(q.ref, f"A{i}") for q in p.parts.values() if "ADS1115" in q.part for i in range(4)
+             if p.net_of(q.ref, f"A{i}") not in (None, NC_NET)}
+    for build in sorted({k[0] for k in p.adc} - {"all", *BUILDS}):
+        err.append(f"adc-inputs.csv: unknown build {build}")
+    for build in BUILDS:
+        listed = set(adc_inputs(p, build))
+        want = {k for k in wired if build != "rev0" or p.fitted(k[0])}
+        for ref, pin in sorted(want - listed):
+            err.append(f"{ref}.{pin}: wired on {build}, but not in adc-inputs.csv")
+        for ref, pin in sorted(listed - want):
+            err.append(f"adc-inputs.csv: {ref}.{pin} is not a wired ADS1115 input on {build}")
 
     addrs: dict[tuple[str, int], list[str]] = {}
     for part in p.parts.values():
@@ -431,14 +459,14 @@ def rbems_dir(arg: str | None = None) -> Path:
     return Path(arg or os.environ.get("RB_EMS_GO") or ROOT.parent.parent / "rb-ems-go")
 
 
-def rbems(p: Project, rbdir: Path) -> tuple[list[str], list[str], list[str]]:
+def rbems(p: Project, rbdir: Path, build: str = "reva", adc_json: Path | None = None) -> tuple[list[str], list[str], list[str]]:
     """Compare the HAT with the rb-ems-go JSON configs (the pin-mapping authority)."""
     err: list[str] = []
     warn: list[str] = []
     info: list[str] = []
 
     def load_json(rel: str) -> dict | None:
-        path = rbdir / rel
+        path = adc_json if adc_json and rel == "adc/ems-adc.json" else rbdir / rel
         if not path.exists():
             warn.append(f"{rel}: not found in {rbdir}")
             return None
@@ -507,20 +535,38 @@ def rbems(p: Project, rbdir: Path) -> tuple[list[str], list[str], list[str]]:
 
     adc = load_json("adc/ems-adc.json")
     if adc:
-        found: dict[tuple[str, int], list[str]] = {}
+        found: dict[tuple[str, int], list[dict]] = {}
+        read: set[tuple[str, str, str]] = set()
+        inputs = adc_inputs(p, build)
         for s in adc.get("sensors", []):
             if s.get("kind") != "ADS1115":
                 continue
             bus = "I2C" + str(int(str(s.get("dev", "1")).removeprefix("i2c-")))
-            found.setdefault((bus, int(s["addr"], 16)), []).append(s.get("name", "?"))
-        for (bus, addr), names in found.items():
-            hits = [q.ref for q in p.parts.values()
-                    if "ADS1115" in q.part and q.bus == bus and q.i2c_addr == addr and not q.dnp]
+            found.setdefault((bus, int(s["addr"], 16)), []).append(s)
+        for (bus, addr), sensors in found.items():
+            names = [s.get("name", "?") for s in sensors]
+            hits = [q for q in p.parts.values() if "ADS1115" in q.part and q.bus == bus and q.i2c_addr == addr
+                    and (build != "rev0" or not q.dnp)]
             where = f"ems-adc.json {', '.join(names)} ({bus} 0x{addr:02X})"
-            if hits:
-                info.append(f"{where}: matches {hits[0]}")
-            else:
-                err.append(f"{where}: no ADS1115 at that bus/address on the HAT")
+            if not hits:
+                err.append(f"{where}: no ADS1115 at that bus/address on the HAT ({build})")
+                continue
+            part = hits[0]
+            info.append(f"{where}: matches {part.ref}")
+            for s in sensors:
+                for key, sign in (("channel", "+"), ("channel_neg", "-")):
+                    if s.get(key) is None:
+                        continue
+                    pin, signal = f"A{int(s[key])}", s.get("name", "?") + sign
+                    read.add((part.ref, pin, signal))
+                    has = inputs.get((part.ref, pin), set())
+                    if signal not in has:
+                        err.append(f"ems-adc.json {s.get('name', '?')} ({bus} 0x{addr:02X}): {key} {s[key]} reads "
+                                   f"{part.ref}.{pin}, which carries {', '.join(sorted(has)) or 'nothing'} on the HAT")
+        for (ref, pin), signals in sorted(inputs.items()):
+            for signal in sorted(signals):
+                if (ref, pin, signal) not in read:
+                    err.append(f"adc-inputs.csv: {ref}.{pin} carries {signal}, but ems-adc.json does not read it there")
 
     for rel, key in (("gpio/ems-gpio.json", "channel"), ("rpm/ems-rpm.json", "gpio")):
         cfg = load_json(rel)
@@ -538,15 +584,23 @@ def main(argv: list[str]) -> int:
         return 2
     p = load()
     if cmd == "rbems":
+        build = argv[3] if len(argv) > 3 else "reva"
+        if build not in BUILDS:
+            print(f"unknown build {build}: use {' or '.join(BUILDS)}")
+            return 2
+        adc_json = Path(argv[4]) if len(argv) > 4 else None
+        if adc_json and not adc_json.is_file():
+            print(f"ADC config not found: {adc_json}")
+            return 2
         rbdir = rbems_dir(argv[2] if len(argv) > 2 else None)
         if not rbdir.is_dir():
             print(f"rb-ems-go not found at {rbdir} (pass a path or set RB_EMS_GO)")
             return 2
-        err, warn, info = rbems(p, rbdir)
+        err, warn, info = rbems(p, rbdir, build, adc_json)
         for tag, rows in (("OK   ", info), ("WARN ", warn), ("ERROR", err)):
             for row in rows:
                 print(f"{tag} {row}")
-        print(f"rb-ems-go at {rbdir}: {len(err)} error(s), {len(warn)} warning(s)")
+        print(f"{build}, rb-ems-go at {rbdir}: {len(err)} error(s), {len(warn)} warning(s)")
         return 1 if err else 0
     err, warn = check(p)
     for w in warn:

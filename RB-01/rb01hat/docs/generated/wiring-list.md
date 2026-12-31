@@ -59,8 +59,10 @@ Rail: connect each node to the rail.
 | 0 | J1.4 (5V) | HAT-EDGE | [ ] | [ ] |
 | 5 | U14.HV | HAT-Z5 | [ ] | [ ] |
 | 5 | U8.VDD | HAT-Z5 | [ ] | [ ] |
+| 5 | U17.VDD (DNP) | HAT-Z5 | [ ] | [ ] |
+| 5 | U17.ADDR (DNP) | HAT-Z5 | [ ] | [ ] |
 
-Notes: J1.4 (5V): Only the ADS1115 side of the translator uses 5 V
+Notes: J1.4 (5V): Only the ADS1115 side of the translator uses 5 V; U17.ADDR (DNP): ADDR to VDD selects 0x49 (ems-adc.json oilpressure addr)
 
 ## GND
 
@@ -90,6 +92,8 @@ Rail: connect each node to the rail.
 | 5 | U8.GND | HAT-Z5 | [ ] | [ ] |
 | 5 | U8.ADDR | HAT-Z5 | [ ] | [ ] |
 | 5 | J2.5 | HAT-Z5 | [ ] | [ ] |
+| 5 | U17.GND (DNP) | HAT-Z5 | [ ] | [ ] |
+| 5 | J13.2 (DNP) | HAT-Z5 | [ ] | [ ] |
 | 6 | J11.2 | HAT-J11 | [ ] | [ ] |
 | 6 | J12.2 | EXT | [ ] | [ ] |
 | 6 | J11.6 | HAT-J11 | [ ] | [ ] |
@@ -99,7 +103,7 @@ Rail: connect each node to the rail.
 | 6 | U11.GND | EXT | [ ] | [ ] |
 | 6 | U12.GND | EXT | [ ] | [ ] |
 
-Notes: J1.20 (GND): Next to SPI0 MOSI/MISO; J1.25 (GND): Next to SPI0 SCLK; J1.39 (GND): Next to SPI1 SCLK; U8.ADDR: ADDR to GND selects 0x48 (ems-adc.json addr); J2.5: Analog ground return; J11.6: Extra ground in the ribbon (between MISO and the CS lines)
+Notes: J1.20 (GND): Next to SPI0 MOSI/MISO; J1.25 (GND): Next to SPI0 SCLK; J1.39 (GND): Next to SPI1 SCLK; U8.ADDR: ADDR to GND selects 0x48 (ems-adc.json addr); J2.5: Analog ground return; J13.2 (DNP): Analog ground return of the oil pressure sender; J11.6: Extra ground in the ribbon (between MISO and the CS lines)
 
 ## I2C1_SDA
 
@@ -142,6 +146,7 @@ Notes: J1.27 (GPIO0): RB-EMS: ADS1115 + air quality on I2C0 (dtoverlay=i2c0-pi5)
 | # | Stage | From | To | Run | Soldered | Beeped |
 |---:|---:|---|---|---|:-:|:-:|
 | 1 | 5 | U14.HSDA | U8.SDA | HAT | [ ] | [ ] |
+| 2 | 5 | U8.SDA | U17.SDA (DNP) | HAT | [ ] | [ ] |
 
 Notes: U14.HSDA: 5 V side of the translator
 
@@ -150,6 +155,7 @@ Notes: U14.HSDA: 5 V side of the translator
 | # | Stage | From | To | Run | Soldered | Beeped |
 |---:|---:|---|---|---|:-:|:-:|
 | 1 | 5 | U14.HSCL | U8.SCL | HAT | [ ] | [ ] |
+| 2 | 5 | U8.SCL | U17.SCL (DNP) | HAT | [ ] | [ ] |
 
 ## SPI1_SCLK
 
@@ -313,7 +319,7 @@ Notes: J2.1: ems-adc.json channel 0: oil temperature probe
 |---:|---:|---|---|---|:-:|:-:|
 | 1 | 5 | J2.2 | U8.A1 | HAT | [ ] | [ ] |
 
-Notes: J2.2: ems-adc.json channel 1: rail50 (v3.0 image: fuel pressure)
+Notes: J2.2: Rev 0: oil pressure (needs its own ems-adc.json; doc 07). Rev A: channel 1 rail50 (v3.0 image: fuel pressure)
 
 ## ADC_A2
 
@@ -321,7 +327,7 @@ Notes: J2.2: ems-adc.json channel 1: rail50 (v3.0 image: fuel pressure)
 |---:|---:|---|---|---|:-:|:-:|
 | 1 | 5 | J2.3 | U8.A2 | HAT | [ ] | [ ] |
 
-Notes: J2.3: ems-adc.json channel 2: battery voltage (external divider)
+Notes: J2.3: ems-adc.json channel 2: battery sense + (external divider)
 
 ## ADC_A3
 
@@ -329,7 +335,15 @@ Notes: J2.3: ems-adc.json channel 2: battery voltage (external divider)
 |---:|---:|---|---|---|:-:|:-:|
 | 1 | 5 | J2.4 | U8.A3 | HAT | [ ] | [ ] |
 
-Notes: J2.4: ems-adc.json channel 3: oil pressure
+Notes: J2.4: ems-adc.json channel_neg 3: battery sense ground (at the foot of the divider)
+
+## ADC2_A0
+
+| # | Stage | From | To | Run | Soldered | Beeped |
+|---:|---:|---|---|---|:-:|:-:|
+| 1 | 5 | J13.1 (DNP) | U17.A0 (DNP) | HAT | [ ] | [ ] |
+
+Notes: J13.1 (DNP): ems-adc.json 0x49 channel 0: oil pressure
 
 ## EEPROM_WP
 
@@ -347,6 +361,10 @@ Notes: J2.4: ems-adc.json channel 3: oil pressure
 | U2.SDO | Module default sets the address (0x76 or 0x77) |
 | U2.CS | Module pulls CSB high = I2C mode |
 | U8.ALRT | No free GPIO: rb-ems-go polls the conversion |
+| U17.ALRT (DNP) | see first row of this ref |
+| U17.A1 (DNP) | Free input |
+| U17.A2 (DNP) | Free input |
+| U17.A3 (DNP) | Free input |
 | U3.FLT | No free GPIO: faults read from the status register (0x0F) |
 | U4.FLT | see first row of this ref |
 | U5.FLT | see first row of this ref |

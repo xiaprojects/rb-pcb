@@ -217,7 +217,7 @@ PIGTAILS = {
 }
 
 OFF_HAT = {"J12", "U9", "U10", "U11", "U12", "R5", "R6", "R7", "R8"}   # on the extension carrier
-DNP = {"U13", "R13", "TP1"}
+DNP = {"U13", "R13", "TP1", "U17", "J13"}
 AT_SENSOR = {"C3"}                                                      # fitted at the MS4525DO end
 DROPPED = {("J11", "6")}                       # 1x9 harness: the second ribbon GND is not carried
 EXTRA_PINS = {("U14", "GND2"): "GND"}          # module pins on a net the netlist lists only once
@@ -1223,7 +1223,9 @@ def gen_md(res) -> str:
              "- U7 is a Pixhawk-style MS4525DO module: 5 V supply from the bottom rail, I2C at 3.3 V through its own "
              "regulator and translator. Check that your module has both before connecting it to I2C1."]
             if VARIANT == "nocut3" else []),
-          "- U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).", ""]
+          "- U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).",
+          "- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build reads oil "
+          "pressure on J2 pin 2 (A1), with its own ems-adc.json (rb01hat doc 07). J2 pin 4 (A3) is the battery sense ground.", ""]
     return "\n".join(o)
 
 

@@ -120,3 +120,4 @@ Build in stage order (stage = rb01hat priority). Colours follow the code in [04-
 - U9-U12 (EGT1-EGT4), J12 and the EGT CS pull-ups R5-R8: on the extension carrier, next to J12.
 - C3: at the MS4525DO pins, on the pigtail end.
 - U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).
+- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build reads oil pressure on J2 pin 2 (A1), with its own ems-adc.json (rb01hat doc 07). J2 pin 4 (A3) is the battery sense ground.

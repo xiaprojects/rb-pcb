@@ -120,3 +120,4 @@ Stranded 26-28 AWG, soldered straight to the pad, routed above the board and tie
 - C3: at the MS4525DO pins, on the pigtail end.
 - U14 is not used: U8 runs on 3V3 and sits on I2C0 directly. ADC inputs must stay within 0-3.3 V (dividers for 0-5 V senders). This changes the rb01hat netlist and the rb-ems-go ADC scaling.
 - U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).
+- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build reads oil pressure on J2 pin 2 (A1), with its own ems-adc.json (rb01hat doc 07). J2 pin 4 (A3) is the battery sense ground.

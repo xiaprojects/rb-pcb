@@ -87,8 +87,10 @@ starting point for the schematic. Only change it to reflect decisions made here,
 - VSSOP-10. **VDD 5 V** (keeps rb-ems-go's 0-5 V scaling), ADDR to GND (0x48). I2C through a PCA9306 to 3.3 V I2C0.
   ALRT is not routed.
 - Inputs coming from off-board: 1 kOhm series + 100 nF to GND (RC filter and current limit), a clamp to 0 V / 5 V
-  (e.g. BAT54S), and a divider for the 12 V battery input. Differential pairs A0-A1 and A2-A3 are possible.
-- Room for the RB image's second ADS1115 (0x49: fuel L/R, trim, flap) if wanted.
+  (e.g. BAT54S), and a divider for the 12 V battery input. A2-A3 is the battery pair, as
+  `ems-adc.json` reads it: run A3 as its own wire to the foot of the divider, not to the board's ground.
+- **Second ADS1115 (U17), ADDR to VDD (0x49)**, on the same 5 V side of the translator. Oil pressure on its A0, through J13.
+  A1-A3 are free, for three of the image's fuel L/R, trim and flap. The fourth needs a third ADC, for example at 0x4A.
 
 ## Software / device tree
 
