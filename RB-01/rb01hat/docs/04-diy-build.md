@@ -37,6 +37,8 @@ For each module type, check it against its schematic and with a meter:
 - [ ] **MAX31856 only**: SDO must go high-impedance when CS is high (datasheet Table 5). Some modules buffer SDO.
   To test: power the module with CS high. Tie SDO to 3V3 through 10 kOhm and it should read ~3.3 V; tie it to GND
   through 10 kOhm and it should read ~0 V. If it doesn't, the module can't share MISO.
+- [ ] **MAX31856 only**: BIAS (chip pin 2) must be connected to T- (chip pin 3). Check with the module unpowered: about
+  0 Ohm between the two pins, or the value of a series resistor shown in the module's schematic.
 - [ ] **MS4525DO**: check the part marking against A5 in [01-requirements.md](01-requirements.md). If it's a bare
   sensor, C3 (100 nF) must sit within 2 cm of its supply pin.
 - [ ] **ADS1115 + U14**: the ADS1115 runs at 5 V; its pull-ups stay (they end up on the 5 V side). On the translator,
