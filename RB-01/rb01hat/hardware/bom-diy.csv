@@ -25,3 +25,4 @@ item,refs,qty,description,example_source,notes
 24,,1,Raspberry Pi Active Cooler,Raspberry Pi,Host accessory - assumed fitted
 25,,1,Stranded silicone wire 26 AWG (assorted colours),-,Pigtails and off-board runs
 26,U13;R13;TP1,1,OPTIONAL HAT EEPROM set: CAT24C32 SOIC-8 + 1 kOhm,onsemi CAT24C32,DNP on DIY. Pull-ups R11/R12 are already fitted for I2C0
+27,U17;J13,1,NOT ON REV 0: second ADS1115 at 0x49 for oil pressure and its terminal,-,Rev A only: the proto board layouts have no place for it. Without it there is no oil pressure reading

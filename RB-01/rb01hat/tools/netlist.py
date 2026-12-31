@@ -85,6 +85,7 @@ class Project:
     parts: dict[str, Part]
     nodes: list[Node]
     bom_refs: set[str]
+    adc: dict[tuple[str, str], set[str]] = field(default_factory=dict)    # (ref, input) -> signals
     nets: dict[str, list[Node]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -167,7 +168,9 @@ def load(hw: Path = HW) -> Project:
     bom_refs: set[str] = set()
     for _, r in _rows(hw / "bom-diy.csv"):
         bom_refs.update(expand_refs(r["refs"]))
-    return Project(header, reserved, parts, nodes, bom_refs)
+    adc = {(r["ref"], r["input"]): set(filter(None, r["signals"].split(";")))
+           for _, r in _rows(hw / "adc-inputs.csv")}
+    return Project(header, reserved, parts, nodes, bom_refs, adc)
 
 
 # ----------------------------------------------------------------------------- checks
@@ -228,6 +231,13 @@ def check(p: Project) -> tuple[list[str], list[str]]:
                 err.append(f"{ref}: supply pin on {sorted(nets)} but parts.csv says {part.supply}")
     for ref in sorted(p.bom_refs - set(p.parts)):
         err.append(f"bom-diy.csv: unknown ref {ref}")
+
+    wired = {(q.ref, f"A{i}") for q in p.parts.values() if "ADS1115" in q.part for i in range(4)
+             if p.net_of(q.ref, f"A{i}") not in (None, NC_NET)}
+    for ref, pin in sorted(wired - set(p.adc)):
+        err.append(f"{ref}.{pin}: wired, but not in adc-inputs.csv")
+    for ref, pin in sorted(set(p.adc) - wired):
+        err.append(f"adc-inputs.csv: {ref}.{pin} is not a wired ADS1115 input")
 
     addrs: dict[tuple[str, int], list[str]] = {}
     for part in p.parts.values():
@@ -507,20 +517,39 @@ def rbems(p: Project, rbdir: Path) -> tuple[list[str], list[str], list[str]]:
 
     adc = load_json("adc/ems-adc.json")
     if adc:
-        found: dict[tuple[str, int], list[str]] = {}
+        found: dict[tuple[str, int], list[dict]] = {}
+        read: set[tuple[str, str, str]] = set()
         for s in adc.get("sensors", []):
             if s.get("kind") != "ADS1115":
                 continue
             bus = "I2C" + str(int(str(s.get("dev", "1")).removeprefix("i2c-")))
-            found.setdefault((bus, int(s["addr"], 16)), []).append(s.get("name", "?"))
-        for (bus, addr), names in found.items():
-            hits = [q.ref for q in p.parts.values()
-                    if "ADS1115" in q.part and q.bus == bus and q.i2c_addr == addr and not q.dnp]
+            found.setdefault((bus, int(s["addr"], 16)), []).append(s)
+        for (bus, addr), sensors in found.items():
+            names = [s.get("name", "?") for s in sensors]
+            hits = [q for q in p.parts.values() if "ADS1115" in q.part and q.bus == bus and q.i2c_addr == addr]
             where = f"ems-adc.json {', '.join(names)} ({bus} 0x{addr:02X})"
-            if hits:
-                info.append(f"{where}: matches {hits[0]}")
-            else:
+            if not hits:
                 err.append(f"{where}: no ADS1115 at that bus/address on the HAT")
+                continue
+            part = hits[0]
+            if part.dnp:
+                warn.append(f"{where}: {part.ref} is not fitted on the DIY build (Rev 0), so nothing answers there")
+            else:
+                info.append(f"{where}: matches {part.ref}")
+            for s in sensors:
+                for key, sign in (("channel", "+"), ("channel_neg", "-")):
+                    if s.get(key) is None:
+                        continue
+                    pin, signal = f"A{int(s[key])}", s.get("name", "?") + sign
+                    read.add((part.ref, pin, signal))
+                    has = p.adc.get((part.ref, pin), set())
+                    if signal not in has:
+                        err.append(f"ems-adc.json {s.get('name', '?')} ({bus} 0x{addr:02X}): {key} {s[key]} reads "
+                                   f"{part.ref}.{pin}, which carries {', '.join(sorted(has)) or 'nothing'} on the HAT")
+        for (ref, pin), signals in sorted(p.adc.items()):
+            for signal in sorted(signals):
+                if (ref, pin, signal) not in read:
+                    err.append(f"adc-inputs.csv: {ref}.{pin} carries {signal}, but ems-adc.json does not read it there")
 
     for rel, key in (("gpio/ems-gpio.json", "channel"), ("rpm/ems-rpm.json", "gpio")):
         cfg = load_json(rel)

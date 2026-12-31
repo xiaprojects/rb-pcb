@@ -38,6 +38,8 @@ net,ref,pin,note
 5V,J1,4,Only the ADS1115 side of the translator uses 5 V
 5V,U14,HV,
 5V,U8,VDD,
+5V,U17,VDD,
+5V,U17,ADDR,ADDR to VDD selects 0x49 (ems-adc.json oilpressure addr)
 GND,J1,6,
 GND,J1,20,Next to SPI0 MOSI/MISO
 GND,J1,25,Next to SPI0 SCLK
@@ -56,6 +58,8 @@ GND,U14,GND,
 GND,U8,GND,
 GND,U8,ADDR,ADDR to GND selects 0x48 (ems-adc.json addr)
 GND,J2,5,Analog ground return
+GND,U17,GND,
+GND,J13,2,Analog ground return of the oil pressure sender
 GND,J11,2,
 GND,J12,2,
 GND,J11,6,Extra ground in the ribbon (between MISO and the CS lines)
@@ -86,8 +90,10 @@ I2C0_SCL,U13,SCL,
 I2C0_SCL,U14,LSCL,
 I2C0_SDA_5V,U14,HSDA,5 V side of the translator
 I2C0_SDA_5V,U8,SDA,
+I2C0_SDA_5V,U17,SDA,
 I2C0_SCL_5V,U14,HSCL,
 I2C0_SCL_5V,U8,SCL,
+I2C0_SCL_5V,U17,SCL,
 SPI1_SCLK,J1,40,CHT bank (ems-chtegt.json /dev/spidev1.0)
 SPI1_SCLK,U3,SCK,
 SPI1_SCLK,U4,SCK,
@@ -160,10 +166,12 @@ ADC_A0,J2,1,ems-adc.json channel 0: oil temperature probe
 ADC_A0,U8,A0,
 ADC_A1,J2,2,ems-adc.json channel 1: rail50 (v3.0 image: fuel pressure)
 ADC_A1,U8,A1,
-ADC_A2,J2,3,ems-adc.json channel 2: battery voltage (external divider)
+ADC_A2,J2,3,ems-adc.json channel 2: battery sense + (external divider)
 ADC_A2,U8,A2,
-ADC_A3,J2,4,ems-adc.json channel 3: oil pressure
+ADC_A3,J2,4,ems-adc.json channel_neg 3: battery sense ground (at the foot of the divider)
 ADC_A3,U8,A3,
+ADC2_A0,J13,1,ems-adc.json 0x49 channel 0: oil pressure
+ADC2_A0,U17,A0,
 EEPROM_WP,U13,WP,
 EEPROM_WP,R13,2,
 EEPROM_WP,TP1,1,
@@ -172,6 +180,10 @@ NC,U1,INT,No free GPIO in the RB-EMS scheme: software polls
 NC,U2,SDO,Module default sets the address (0x76 or 0x77)
 NC,U2,CS,Module pulls CSB high = I2C mode
 NC,U8,ALRT,No free GPIO: rb-ems-go polls the conversion
+NC,U17,ALRT,
+NC,U17,A1,Free input
+NC,U17,A2,Free input
+NC,U17,A3,Free input
 NC,U3,FLT,No free GPIO: faults read from the status register (0x0F)
 NC,U4,FLT,
 NC,U5,FLT,

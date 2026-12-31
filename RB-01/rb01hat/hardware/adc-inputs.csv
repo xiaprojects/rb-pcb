@@ -1,0 +1,8 @@
+ref,input,signals
+# What each ADC input carries, as the sensor names of rb-ems-go ems-adc.json. `make rbems` compares both ways.
+# name+ = the sensor's channel, name- = its channel_neg (the return of a differential reading).
+U8,A0,oilprobe+;oiltemperature+
+U8,A1,rail50+
+U8,A2,batteryvoltage+;rail120+;rail0+
+U8,A3,batteryvoltage-;rail120-
+U17,A0,oilpressure+

@@ -61,9 +61,11 @@ The DIY modules carry these on board; a chip-down board has to supply them.
 | J3-J6 | CHT1-CHT4 terminal blocks |
 | C4-C15 | MAX31856 AVDD, DVDD and T+/T- capacitors |
 | C22-C25, R17-R19 | BME680, ADS1115 and U14 decoupling, 5 V pull-ups, U14 EN network |
-| R20-R23, C26-C29 | ADC input RC filters |
+| R20-R24, C26-C29, C31 | ADC input RC filters |
+| C30 | Decoupling of U17, the second ADS1115 |
 
-U13, R13 and TP1 are DNP on the DIY build but fitted here, because HAT+ needs the ID EEPROM.
+U13, R13 and TP1 are DNP on the DIY build but fitted here, because HAT+ needs the ID EEPROM. So are U17 and J13, the oil
+pressure ADC and its terminal, because the proto board has no place for them.
 
 ## Not done
 
@@ -72,7 +74,6 @@ A real Rev A needs at least these:
 - **A schematic and ERC.** There is no schematic: the board comes straight from the CSV and the tables in `generate.py`.
 - **FFC access.** The HAT+ examples have a PCIe FFC cut-out in the left edge (y 20-37) and a display FFC slot.
   RB-01 uses both PCIe and DSI. This board has neither, and the BME680 peninsula sits in that left-edge band.
-- **Second ADS1115 at 0x49.** rb-ems-go now reads `oilpressure` there, so A3 is out of date. See below.
 - **Doc 06 circuitry left out:** 33 Ohm series resistors on SCLK and MOSI, clamps and the battery divider on the
   ADC inputs, ferrite-split supplies.
 - **Thermocouple layout.** No isothermal copper islands, and T+/T- are not routed as tight pairs.
@@ -87,12 +88,10 @@ A real Rev A needs at least these:
 - **Header position.** [docs/03-mechanical.md](../../../docs/03-mechanical.md) puts the 40-pin header at x = 29 from
   the board corner. The Pi 5 drawing and the HAT+ examples measure that 29 from the hole, so the centre is at
   x = 32.5 and pin 1 at x = 8.37. This board uses the drawing.
-- **ADC channels.** Since rb-ems-go `55f0627` (2026-10-10), `ems-adc.json` reads A2-A3 as a differential pair and
-  `oilpressure` at address 0x49. J2 and U8 follow `netlist.csv`, which still has oil pressure on A3.
 
 ## Render notes
 
 - The MS4525DO 3D model is a simple one made by `generate.py` from the datasheet outline.
-- U8 shows KiCad's MSOP-10 model, because the library has no VSSOP-10 model. The outline is the same.
+- U8 and U17 show KiCad's MSOP-10 model, because the library has no VSSOP-10 model. The outline is the same.
 - Straight-down views use side lights only, because a light on the vertical axis mirrors off the mask and turns it
   pink. Their cast shadows are off, through a throwaway `KICAD_CONFIG_HOME`; your own KiCad settings aren't touched.

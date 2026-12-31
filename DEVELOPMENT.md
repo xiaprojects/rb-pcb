@@ -14,7 +14,7 @@ common to all projects are in the [RB-Avionics tutorial](https://github.com/xiap
 cd RB-01/rb01hat
 make check                              # pins, addresses, supplies, parts list
 make docs                               # writes docs/generated/ again
-make rbems RB_EMS_GO=../../../rb-ems-go # pins against rb-ems-go; ends with 1 known error (oil pressure, 0x49)
+make rbems RB_EMS_GO=../../../rb-ems-go # pins against rb-ems-go: 0 errors; Rev 0 has no oil pressure ADC (0x49)
 cd ../rb01emshat_protoboard && make check
 ```
 

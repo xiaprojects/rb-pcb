@@ -126,7 +126,7 @@ After every stage: power off, inspect, beep the new nets against the wiring list
 | 2 | U2 socket, I2C0 chain | `all --fitted U1,U2` |
 | 3 | SPI1 chain, R1-R4, U3-U6 (CHT1-CHT4) | `all --fitted U1,U2,U3,U4,U5,U6` |
 | 4 | U7, C3 | `all --fitted U1,U2,U3,U4,U5,U6,U7` |
-| 5 | 5 V wire to Z5, U14, U8, J2 | Before U8: 5 V only on U14 HV and the U8 socket VDD. Then `all --fitted U1,U2,U3,U4,U5,U6,U7,U8` |
+| 5 | 5 V wire to Z5, U14, U8, J2. J2 pin 4 (A3) to the foot of the battery divider, never open, never a sender | Before U8: 5 V only on U14 HV and the U8 socket VDD. Then `all --fitted U1,U2,U3,U4,U5,U6,U7,U8` |
 | 6 | J11, R5-R8; extension plate with J12, U9-U12 (EGT1-EGT4) | `all` |
 
 ## 7. Finishing

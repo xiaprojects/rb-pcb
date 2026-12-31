@@ -104,6 +104,7 @@ Odd pins are the row nearer the board centre on the Pi; even pins are the row on
 | Bus | Address | Ref | Function | Part | Fitted |
 |---|---|---|---|---|---|
 | I2C0 | 0x48 | U8 | 4-ch 16-bit ADC | ADS1115 breakout | yes |
+| I2C0 | 0x49 | U17 | 4-ch 16-bit ADC: oil pressure | ADS1115 (VSSOP-10) | no (DNP) |
 | I2C0 | 0x50 | U13 | HAT ID EEPROM | CAT24C32 (SOIC-8) | no (DNP) |
 | I2C0 | 0x77 | U2 | Air quality T/RH/P/gas | BME680 breakout | yes |
 | I2C1 | 0x28 | U7 | Differential pressure (airspeed) | MS4525DO-DS3AI001DP | yes |
