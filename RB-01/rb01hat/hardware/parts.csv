@@ -7,12 +7,12 @@ U4,module,3,Thermocouple CHT2,MAX31856 breakout,SPI1,,3V3,HAT-Z3,no,ems-chtegt.j
 U5,module,3,Thermocouple CHT3,MAX31856 breakout,SPI1,,3V3,HAT-Z3,no,ems-chtegt.json cht3: /dev/spidev1.0 CS GPIO6
 U6,module,3,Thermocouple CHT4,MAX31856 breakout,SPI1,,3V3,HAT-Z3,no,ems-chtegt.json cht4: /dev/spidev1.0 CS GPIO27
 U7,ic,4,Differential pressure (airspeed),MS4525DO-DS3AI001DP,I2C1,0x28,3V3,HAT-Z4,no,Not in rb-ems-go: placed on the I2C1 air-data bus (assumption). DS = dual side port; 3 = 3.3 V; A = 10-90 %; I = 0x28 (J 0x36; K 0x46; 0-9 = 0x48-0x51); avoid -L/-M low-power options
-U8,module,5,4-ch 16-bit ADC,ADS1115 breakout,I2C0,0x48,5V,HAT-Z5,no,ems-adc.json: dev 0 addr 0x48; A0 oil temp probe; A1 rail50 (v3.0 image: fuel pressure); A2 battery sense +; A3 battery sense ground. VDD 5 V keeps the +/-6.144 V scaling; I2C through U14; inputs 0-5 V
+U8,module,5,4-ch 16-bit ADC,ADS1115 breakout,I2C0,0x48,5V,HAT-Z5,no,ems-adc.json: dev 0 addr 0x48; A0 oil temp probe; A1 oil pressure on Rev 0 / rail50 on Rev A (v3.0 image: fuel pressure); A2 battery sense +; A3 battery sense ground. VDD 5 V keeps the +/-6.144 V scaling; I2C through U14; inputs 0-5 V
 U9,module,6,Thermocouple EGT1,MAX31856 breakout,SPI0,,3V3,EXT,no,ems-chtegt.json egt1: /dev/spidev0.0 CS GPIO23 (config still says MAX31855 / spiMode 0)
 U10,module,6,Thermocouple EGT2,MAX31856 breakout,SPI0,,3V3,EXT,no,ems-chtegt.json egt2: /dev/spidev0.0 CS GPIO8 (needs dtoverlay=spi0-0cs)
 U11,module,6,Thermocouple EGT3,MAX31856 breakout,SPI0,,3V3,EXT,no,ems-chtegt.json egt3: /dev/spidev0.0 CS GPIO24
 U12,module,6,Thermocouple EGT4,MAX31856 breakout,SPI0,,3V3,EXT,no,ems-chtegt.json egt4: /dev/spidev0.0 CS GPIO7 (needs dtoverlay=spi0-0cs)
-U17,ic,5,4-ch 16-bit ADC: oil pressure,ADS1115 (VSSOP-10),I2C0,0x49,5V,HAT-Z5,yes,ems-adc.json oilpressure: dev 0 addr 0x49 channel 0. Rev A only: the proto board layouts have no place for it; so Rev 0 has no oil pressure. I2C through U14; inputs 0-5 V
+U17,ic,5,4-ch 16-bit ADC: oil pressure,ADS1115 (VSSOP-10),I2C0,0x49,5V,HAT-Z5,yes,ems-adc.json oilpressure: dev 0 addr 0x49 channel 0. Rev A only: the proto board layouts have no place for it; so Rev 0 reads oil pressure on U8 A1. I2C through U14; inputs 0-5 V
 U13,ic,0,HAT ID EEPROM,CAT24C32 (SOIC-8),I2C0,0x50,3V3,HAT-EEPROM,yes,Optional; shares I2C0 with U2/U8 (no address clash)
 U14,module,5,I2C0 level translator 3V3 <-> 5V for U8,BSS138 4-ch bidirectional level-shifter module (or PCA9306 breakout),,,,HAT-Z5,no,LV = 3V3; HV = 5V. Isolates when the Pi 3V3 is off (STANDBY)
 R1,passive,3,CHT1 CS pull-up,10k,,,,HAT-Z3,no,Keeps the chip deselected while GPIOs float at boot

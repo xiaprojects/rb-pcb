@@ -90,7 +90,7 @@ starting point for the schematic. Only change it to reflect decisions made here,
   (e.g. BAT54S), and a divider for the 12 V battery input. A2-A3 is the battery pair, as
   `ems-adc.json` reads it: run A3 as its own wire to the foot of the divider, not to the board's ground.
 - **Second ADS1115 (U17), ADDR to VDD (0x49)**, on the same 5 V side of the translator. Oil pressure on its A0, through J13.
-  A1-A3 are free. The RB image gives 0x49 to fuel L/R, trim and flap: they need another address or the free inputs.
+  A1-A3 are free, for three of the image's fuel L/R, trim and flap. The fourth needs a third ADC, for example at 0x4A.
 
 ## Software / device tree
 

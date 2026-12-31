@@ -7,7 +7,7 @@ A HAT for the Raspberry Pi 5 in the RB-04 EMS. Its pin mapping follows
 2. **BME680**: temperature, humidity, pressure, gas
 3. **4x MAX31856**: CHT1-CHT4 thermocouples (SPI1)
 4. **MS4525DO**: differential pressure (airspeed)
-5. **ADS1115**: 4-channel 16-bit ADC (I2C0, 5 V behind a level translator). Rev A has a second one for oil pressure; the DIY build has no oil pressure input
+5. **ADS1115**: 4-channel 16-bit ADC (I2C0, 5 V behind a level translator). Oil pressure is on its input A1 on the DIY build, and on a second ADS1115 on Rev A
 6. **4x MAX31856**: EGT1-EGT4 thermocouples (SPI0), on an extension plate over USB/Ethernet
 
 Rev 0 is a DIY build on a proto HAT with breakout modules. Rev A will be a custom PCB in the HAT form factor.

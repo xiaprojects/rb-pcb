@@ -72,8 +72,9 @@ tools/rb01_diagram.py     generates docs/generated/rb01-system.svg from its comp
 1. Change hardware **only** in `hardware/*.csv`. Refdes, net names and pin assignments live there and nowhere else.
 2. Run `make check`. It must report 0 errors. Two warnings are expected, for nets of DNP parts: `EEPROM_WP` and `ADC2_A0`.
 3. Run `make rbems RB_EMS_GO=../../../rb-ems-go` (the Makefile default doesn't resolve from this folder). It must
-   report 0 errors. Its warnings list what rb-ems-go still has to change (EGT kind/spiMode, busSpeed), and that Rev 0 has
-   no ADC at 0x49 for oil pressure. Any pin change must agree with the rb-ems-go JSON; if it can't, ask the user first.
+   report 0 errors. Its warnings list what rb-ems-go still has to change (EGT kind/spiMode, busSpeed), for the
+   Rev A design. The DIY build has its own ADC config: `make rbems-rev0 ADC=<file>` (doc 07); with the shipped config it
+   must fail. Any pin change must agree with the rb-ems-go JSON; if it can't, ask the user first.
 4. Run `make docs` to regenerate `docs/generated/` (gpio-map.md, wiring-list.md, rb01-system.svg).
 5. Update the hand-written docs the change affects (02 allocation, 03 placement, 07 alignment) and this file's
    priority table if a pin or address changed.
@@ -94,7 +95,8 @@ and J11/J12 pin mismatches.
 - **3V3 everywhere except the ADS1115**, which runs at 5 V (keeps rb-ems-go's 0-5 V `gain_mv 6144` scaling) behind
   the U14 level translator. 5 V comes from pin 4 and reaches only U14's high side and U8.
 - **I2C0 on GPIO0/1 carries sensors.** This is a documented HAT+ deviation. The Pi has no pull-ups there, so R11/R12
-  (3.9 kOhm) are fitted. 0x49 is U17, the oil pressure ADC: Rev A only, DNP on the DIY build.
+  (3.9 kOhm) are fitted. 0x49 is U17, the oil pressure ADC: Rev A only. The DIY build reads oil
+  pressure on U8 A1, in place of rail50.
 - **Every CS line has a 10 kOhm pull-up to 3V3.** GPIO power-on pulls are unspecified, and a low CS would make SDO
   outputs fight on MISO.
 - **No interrupt or fault lines** (no free GPIO): IMU INT, MAX31856 FAULT/DRDY and ADS1115 ALERT are NC. Software
@@ -142,8 +144,8 @@ and J11/J12 pin mismatches.
 
 - Confirm the JSON-vs-image discrepancies in doc 07 (EGT numbering, CHT1 GPIO5 vs 13, GPIO17 OAT vs oil temp,
   ADS channel 1, SPI1 labels).
-- Second ADS1115 (U17, 0x49, issue #6): which oil pressure sender is installed and whether its supply follows the 5 V rail;
-  where the image's fuel L/R, trim and flap go; whether Rev 0 should get it too.
+- Second ADS1115 (U17, 0x49, issue #6): range, output and supply of the owner's generic automotive oil
+  pressure sender (doc 07); the third ADC for the fourth of fuel L/R, trim and flap.
 - rb-ems-go changes for the HAT: EGT `kind` MAX31856K and `spiMode` 1, `busSpeed` 1000000000000, and open-circuit
   detection for the MAX31856 (doc 07, change 4: safety, goes in before or with the EGT change). The boot overlays go on
   the RB unit.

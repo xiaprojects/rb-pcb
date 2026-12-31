@@ -65,7 +65,7 @@ The DIY modules carry these on board; a chip-down board has to supply them.
 | C30 | Decoupling of U17, the second ADS1115 |
 
 U13, R13 and TP1 are DNP on the DIY build but fitted here, because HAT+ needs the ID EEPROM. So are U17 and J13, the oil
-pressure ADC and its terminal, because the proto board has no place for them.
+pressure ADC and its terminal, because the proto board has no place for them: it reads oil pressure on U8 A1.
 
 ## Not done
 

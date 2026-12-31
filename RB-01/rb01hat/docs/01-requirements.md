@@ -51,7 +51,7 @@ Priority decides four things, in this order:
 | A5 | MS4525DO is a 3.3 V part (DS3) with interface code I (0x28), +/-1 psi differential (e.g. MS4525DO-DS3AI001DP). | Codes J/K give 0x36/0x46. A DS5 (5 V) part needs a 5 V supply plus an I2C level shifter. |
 | A6 | Every sensor runs from the Pi's 3V3, **except the ADS1115**, which runs at 5 V behind a level translator (U14) so rb-ems-go's 0-5 V scaling stays unchanged. | Option: ADS1115 at 3.3 V with input dividers. That changes `r0` in ems-adc.json. |
 | A7 | IMU on I2C1 is enough. SPI1 now belongs to the CHT bank, so there is no IMU-on-SPI upgrade path. | Revisit in Rev A if higher IMU rates are needed. |
-| A8 | ADS1115 inputs: oil temperature probe, rail50 / fuel pressure, battery as a pair, A2 minus A3 (external divider), all 0-5 V at the pin. Oil pressure on A0 of the second ADS1115 (0x49), Rev A only. | See discrepancy 7 in doc 07. |
+| A8 | ADS1115 inputs: oil temperature probe, rail50 / fuel pressure, battery as a pair, A2 minus A3 (external divider), all 0-5 V at the pin. Oil pressure: Rev 0 on A1, in place of rail50; Rev A on A0 of the second ADS1115 (0x49). | See discrepancy 7 in doc 07. |
 | A9 | MS4525DO goes on I2C1 with the IMU (air data). It is in neither rb-ems-go nor the image. | Any bus works: 0x28 is free on both. |
 
 ## Non-functional requirements

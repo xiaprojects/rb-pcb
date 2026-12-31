@@ -105,4 +105,4 @@ Build in stage order (stage = rb01hat priority). Colours follow the code in [04-
 - C3: at the MS4525DO pins, on the pigtail end.
 - U8 ADS1115, U14 translator and J2: on the ADC pod (small perfboard), joined by the U14 pigtail (3V3, 5V, GND, I2C0 SDA, I2C0 SCL).
 - U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).
-- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build has no oil pressure input. J2 pin 4 (A3) is the battery sense ground.
+- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build reads oil pressure on J2 pin 2 (A1), with its own ems-adc.json (rb01hat doc 07). J2 pin 4 (A3) is the battery sense ground.

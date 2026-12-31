@@ -1224,8 +1224,8 @@ def gen_md(res) -> str:
              "regulator and translator. Check that your module has both before connecting it to I2C1."]
             if VARIANT == "nocut3" else []),
           "- U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).",
-          "- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build has no oil "
-          "pressure input. J2 pin 4 (A3) is the battery sense ground.", ""]
+          "- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build reads oil "
+          "pressure on J2 pin 2 (A1), with its own ems-adc.json (rb01hat doc 07). J2 pin 4 (A3) is the battery sense ground.", ""]
     return "\n".join(o)
 
 

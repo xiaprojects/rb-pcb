@@ -28,9 +28,8 @@ netlist (`NETLIST_PATCH` in `tools/layout.py`). **`../rb01hat/hardware/netlist.c
 
 Consequences, to agree before building:
 
-- **Every 0-5 V sender needs a divider** before J2: oil temperature (A0) and rail50 / fuel pressure (A1).
-  The battery pair A2/A3 already has an external divider, but it must be re-scaled for 3.3 V. This build has no oil
-  pressure input: that is the second ADC of Rev A. There is
+- **Every 0-5 V sender needs a divider** before J2: oil temperature (A0) and oil pressure (A1).
+  The battery pair A2/A3 already has an external divider, but it must be re-scaled for 3.3 V. There is
   no room for dividers on this board, so they go in the field harness or at the sensor connector. A sender
   wired straight to J2 at 5 V drives current into U8's input clamps and the 3V3 rail.
 - **rb-ems-go scaling changes**: the ±6.144 V range still works, but each channel needs its divider ratio.

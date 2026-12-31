@@ -319,7 +319,7 @@ Notes: J2.1: ems-adc.json channel 0: oil temperature probe
 |---:|---:|---|---|---|:-:|:-:|
 | 1 | 5 | J2.2 | U8.A1 | HAT | [ ] | [ ] |
 
-Notes: J2.2: ems-adc.json channel 1: rail50 (v3.0 image: fuel pressure)
+Notes: J2.2: Rev 0: oil pressure (needs its own ems-adc.json; doc 07). Rev A: channel 1 rail50 (v3.0 image: fuel pressure)
 
 ## ADC_A2
 

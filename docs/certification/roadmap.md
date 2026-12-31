@@ -24,7 +24,7 @@ and environment) this page feeds. Engine monitoring is tracked in
 | RB01HAT Rev 0 | Design data and protoboard layouts. **No board assembled, no bench test** |
 | RB01HAT Rev A | Not started. The KiCad concept board is a picture, not a design |
 | 14 V supply input | No reference design in this repository |
-| Data checks | `make check`: 0 errors, 2 expected warnings. `make rbems`: 0 errors, 6 warnings (updated 2026-12-31) |
+| Data checks | `make check`: 0 errors, 2 expected warnings. `make rbems`: 0 errors, 5 warnings (updated 2026-12-31) |
 | Requirements | R1 to R6 and N1 to N4 exist, mostly not testable as written, not traced |
 | Failure analysis, component file, independent review | None |
 | Automatic checks on GitHub | None |
@@ -118,7 +118,7 @@ a written reason to accept it. Results that change a hazard go to the RB-01 FHA 
 |---|---|---|---|
 | D1 | Which box carries the RB01HAT in the first certified configuration, RB-01 or RB-04? Which functions? | RB-01, supplemental, engine data first | 10 |
 | D2 | Protoboard variant to build | [`nocut3`](../../RB-01/rb01emshat_protoboard/docs/05-no-cut-v3-mixed-supply.md): no cuts, fewest wires, keeps the 5 V ADC scaling. Only if the airspeed module's I2C lines are measured to stay at 3.3 V | 5 |
-| D3 | Oil pressure: A3 on the HAT, or the second ADS1115 at 0x49 that rb-ems-go reads | **decided 2026-12-31: the second ADS1115 at 0x49** (issue #6). Rev 0 has none. Open: the installed sender | 5 |
+| D3 | Oil pressure: A3 on the HAT, or the second ADS1115 at 0x49 that rb-ems-go reads | **decided 2026-12-31: the second ADS1115 at 0x49** (issue #6). Rev 0 uses A1 of the first ADC, in place of rail50. Open: range, output and supply of the generic automotive sender | 5 |
 | D4 | HAT on a Pi 5, or a Compute Module 5 carrier for Rev A | decide before drawing Rev A. The Pi 5 is specified from 0 °C and the RB-01 assessment recommends the carrier | 6 to 11 |
 | D5 | Requirement names and tag names | as in WP1 and WP3 | 3 |
 | D6 | Who reviews what the owner designed? | a second person. An AI review does not count as independent | 8 |

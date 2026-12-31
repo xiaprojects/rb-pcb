@@ -164,7 +164,7 @@ EGT4_CS_N,J12,10,
 EGT4_CS_N,U12,CS,
 ADC_A0,J2,1,ems-adc.json channel 0: oil temperature probe
 ADC_A0,U8,A0,
-ADC_A1,J2,2,ems-adc.json channel 1: rail50 (v3.0 image: fuel pressure)
+ADC_A1,J2,2,Rev 0: oil pressure (needs its own ems-adc.json; doc 07). Rev A: channel 1 rail50 (v3.0 image: fuel pressure)
 ADC_A1,U8,A1,
 ADC_A2,J2,3,ems-adc.json channel 2: battery sense + (external divider)
 ADC_A2,U8,A2,

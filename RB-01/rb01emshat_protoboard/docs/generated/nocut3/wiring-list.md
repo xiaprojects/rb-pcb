@@ -121,4 +121,4 @@ Stranded 26-28 AWG, soldered straight to the pad, routed above the board and tie
 - J11 is not fitted: the EGT harness is soldered to the breakout pads (SCLK, MOSI, MISO, CE0, CE1, #23, #24) and to the top rails (3V3, 2x GND). J12 on the extension carrier stays a connector.
 - U7 is a Pixhawk-style MS4525DO module: 5 V supply from the bottom rail, I2C at 3.3 V through its own regulator and translator. Check that your module has both before connecting it to I2C1.
 - U13 / R13 / TP1 (HAT EEPROM set): not fitted (DNP, as in rb01hat).
-- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build has no oil pressure input. J2 pin 4 (A3) is the battery sense ground.
+- U17 / J13 (second ADC at 0x49, oil pressure): not fitted (DNP, as in rb01hat). This build reads oil pressure on J2 pin 2 (A1), with its own ems-adc.json (rb01hat doc 07). J2 pin 4 (A3) is the battery sense ground.
